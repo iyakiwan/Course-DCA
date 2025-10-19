@@ -17,8 +17,13 @@ import com.dicoding.courseschedule.R
 import com.dicoding.courseschedule.data.Course
 import com.dicoding.courseschedule.paging.CourseAdapter
 import com.dicoding.courseschedule.paging.CourseViewHolder
+import com.dicoding.courseschedule.ui.add.AddCourseActivity
+import com.dicoding.courseschedule.ui.detail.DetailActivity
+import com.dicoding.courseschedule.ui.detail.DetailActivity.Companion.COURSE_ID
 import com.dicoding.courseschedule.ui.setting.SettingsActivity
 import com.dicoding.courseschedule.util.SortType
+import com.dicoding.courseschedule.util.ZERO
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class ListActivity : AppCompatActivity() {
 
@@ -35,7 +40,7 @@ class ListActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         val factory = ListViewModelFactory.createFactory(this)
-        viewModel = ViewModelProvider(this, factory).get(ListViewModel::class.java)
+        viewModel = ViewModelProvider(this, factory)[ListViewModel::class.java]
 
         setFabClick()
         setUpRecycler()
@@ -51,6 +56,9 @@ class ListActivity : AppCompatActivity() {
 
     private fun onCourseClick(course: Course) {
         //TODO 8 : Intent and show detailed course
+        val intent = Intent(this, DetailActivity::class.java)
+        intent.putExtra(COURSE_ID, course.id)
+        startActivity(intent)
     }
 
     private fun initAction() {
@@ -66,7 +74,7 @@ class ListActivity : AppCompatActivity() {
             courseAdapter.addLoadStateListener { states ->
                 if (states.refresh is LoadState.NotLoading) {
                     findViewById<TextView>(R.id.tv_empty_list).visibility =
-                        if (courseAdapter.itemCount == 0) View.VISIBLE else View.GONE
+                        if (courseAdapter.itemCount == ZERO) View.VISIBLE else View.GONE
                 }
             }
         }
@@ -74,6 +82,10 @@ class ListActivity : AppCompatActivity() {
 
     private fun setFabClick() {
         //TODO 9 : Create AddCourseActivity to set new course schedule
+        val icInputAdd = findViewById<FloatingActionButton>(R.id.ic_input_add)
+        icInputAdd.setOnClickListener {
+            startActivity(Intent(this, AddCourseActivity::class.java))
+        }
     }
 
     //TODO 14 : Fixing bug : sort menu not show and course not deleted when list is swiped
@@ -87,7 +99,8 @@ class ListActivity : AppCompatActivity() {
                     when (it.itemId) {
                         R.id.sort_time -> SortType.TIME
                         R.id.sort_course_name -> SortType.COURSE_NAME
-                        else -> SortType.LECTURER
+                        R.id.sort_lecturer -> SortType.LECTURER
+                        else -> SortType.TIME
                     }
                 )
                 true
@@ -104,13 +117,16 @@ class ListActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             R.id.action_sort -> {
+                showSortMenu()
                 true
             }
+
             R.id.action_settings -> {
                 val intent = Intent(this, SettingsActivity::class.java)
                 startActivity(intent)
                 true
             }
+
             else -> super.onOptionsItemSelected(item)
         }
     }
@@ -120,21 +136,17 @@ class ListActivity : AppCompatActivity() {
         override fun getMovementFlags(
             recyclerView: RecyclerView,
             viewHolder: RecyclerView.ViewHolder
-        ): Int {
-            return makeMovementFlags(0, ItemTouchHelper.RIGHT)
-        }
+        ): Int = makeMovementFlags(ZERO, ItemTouchHelper.RIGHT)
 
         override fun onMove(
             recyclerView: RecyclerView,
             viewHolder: RecyclerView.ViewHolder,
             target: RecyclerView.ViewHolder
-        ): Boolean {
-            return false
-        }
+        ): Boolean = false
 
         override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
             val course = (viewHolder as CourseViewHolder).getCourse()
-
+            viewModel.delete(course)
         }
     }
 }
