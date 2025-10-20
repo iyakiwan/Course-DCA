@@ -31,7 +31,7 @@ class HomeActivity : AppCompatActivity() {
 
         val factory = HomeViewModelFactory.createFactory(this)
         viewModel = ViewModelProvider(this, factory)[HomeViewModel::class.java]
-        viewModel.getNearestCourse(queryType).observe(this) {
+        viewModel.nearestCourse.observe(this) {
             showNearestSchedule(it)
         }
     }
