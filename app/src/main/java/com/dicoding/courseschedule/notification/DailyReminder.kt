@@ -41,7 +41,7 @@ class DailyReminder : BroadcastReceiver() {
         val intent = Intent(context, DailyReminder::class.java)
 
         val calendar = Calendar.getInstance()
-        calendar.set(Calendar.HOUR_OF_DAY, SIX)
+        calendar.set(Calendar.HOUR_OF_DAY, 6)
         calendar.set(Calendar.MINUTE, ZERO)
         calendar.set(Calendar.SECOND, ZERO)
 
